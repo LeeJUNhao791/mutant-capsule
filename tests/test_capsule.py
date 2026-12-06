@@ -249,3 +249,17 @@ def test_inherited_pipe_timeout_has_finite_recovery(tmp_path):
     assert duration < 7, f'recovery waited {duration:.2f}s for an unrelated pipe holder'
     assert record['output_complete'] is (os.name != 'nt')
     assert ('pipe recovery limit' if os.name == 'nt' else 'best effort') in record['reason']
+
+
+@pytest.mark.parametrize('base,source', [
+    ('no-such-revision-for-validation', 'def eligible(age):\n    return age >= 18\n'),
+    ('HEAD~1', 'def invalid(:\n'),
+])
+def test_invalid_revision_or_source_returns_setup_error(tmp_path, base, source):
+    root = project(tmp_path, STRONG, source)
+    output = tmp_path / 'capsule'
+    result = invoke('run', '--project', root, '--base', base, '--output', output)
+    assert result.returncode == 2, result.stdout
+    assert 'mutant-capsule:' in result.stdout
+    assert 'Traceback' not in result.stdout
+    assert not output.exists()

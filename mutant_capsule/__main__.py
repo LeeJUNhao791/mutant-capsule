@@ -15,7 +15,7 @@ import tempfile
 import time
 import zipfile
 
-from fang.diffmap import changed_lines
+from fang.diffmap import DiffError, changed_lines
 from fang.discovery import is_test_path
 from fang.mutators import generate_mutants
 from fang.source import SourceFile
@@ -291,7 +291,7 @@ def main():
         args.pytest_args = args.pytest_args[1:]
     try:
         return run(args) if args.command == 'run' else replay(args)
-    except (ValueError, OSError, KeyError, zipfile.BadZipFile) as error:
+    except (ValueError, OSError, KeyError, SyntaxError, DiffError, zipfile.BadZipFile) as error:
         print(f'mutant-capsule: {error}', file=sys.stderr)
         return 2
 
