@@ -79,7 +79,7 @@ def extract(snapshot, workspace):
 
 
 def test_run(snapshot, output, label, targets, pytest_args, timeout, mutant=None):
-    with tempfile.TemporaryDirectory(prefix='mutant-capsule-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='mutant-capsule-', ignore_cleanup_errors=True) as temporary:
         workspace = Path(temporary)
         extract(snapshot, workspace)
         if mutant:
@@ -101,25 +101,41 @@ def test_run(snapshot, output, label, targets, pytest_args, timeout, mutant=None
         process = subprocess.Popen(argv, cwd=workspace, env=env, stdin=subprocess.DEVNULL,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options)
         timed_out = False
+        output_complete = True
         try:
             stdout, stderr = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
             if os.name == 'nt':
-                subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+                try:
+                    subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
             else:
                 import signal
-                os.killpg(process.pid, signal.SIGKILL)
-            process.kill()
-            stdout, stderr = process.communicate()
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            try:
+                process.kill()
+            except OSError:
+                pass
+            try:
+                stdout, stderr = process.communicate(timeout=1)
+            except subprocess.TimeoutExpired as error:
+                output_complete = False
+                stdout, stderr = error.output or b'', error.stderr or b''
         duration = time.monotonic() - started
         (output / f'{label}.stdout.log').write_bytes(stdout)
         (output / f'{label}.stderr.log').write_bytes(stderr)
         origin = (json.loads(origin_path.read_text(encoding='utf-8')) if origin_path.exists()
                   else dict(verified=False, targets=[], reason='worker produced no origin record'))
         if timed_out:
-            status, reason = 'timeout', 'time limit exceeded; origin evidence may be partial'
+            status, reason = 'timeout', ('time limit exceeded; child cleanup is best effort; origin evidence may be partial'
+                                         if output_complete else
+                                         'time limit exceeded; pipe recovery limit reached; output and child cleanup unverified')
         elif not origin['verified']:
             status, reason = 'invalid', 'target was not imported from the expected source copy and hash'
         elif not origin.get('finished') or not origin.get('executed_calls'):
@@ -133,16 +149,19 @@ def test_run(snapshot, output, label, targets, pytest_args, timeout, mutant=None
             status, reason = 'invalid', 'pytest collection/setup/runner failure or no tests'
         return dict(status=status, reason=reason, returncode=process.returncode,
                     duration_seconds=duration, timeout_seconds=timeout, origin=origin,
+                    output_complete=output_complete,
                     argv=argv, cwd=str(workspace), stdout=f'{label}.stdout.log',
                     stderr=f'{label}.stderr.log')
 
 
 def prepare_output(output, project=None):
+    if os.path.lexists(output):
+        raise ValueError('output already exists; choose a new directory')
+    output = output.resolve()
     if project and output.is_relative_to(project):
         raise ValueError('output must be outside the source project')
-    if output.exists():
-        raise ValueError('output already exists; choose a new directory')
     output.mkdir(parents=True)
+    return output
 
 
 def evaluate(output, report, snapshot, candidates, timeout, limit):
@@ -175,7 +194,7 @@ def evaluate(output, report, snapshot, candidates, timeout, limit):
 
 
 def run(args):
-    project, output = args.project.resolve(), args.output.resolve()
+    project = args.project.resolve()
     toplevel = Path(git(project, 'rev-parse', '--show-toplevel').decode().strip()).resolve()
     if project != toplevel:
         raise ValueError('--project must be the Git repository root')
@@ -198,7 +217,7 @@ def run(args):
                                        payload=f'mutants/{mutant.id}.py', content=mutated))
     if not candidates:
         raise ValueError('no eligible mutants in committed diff; no coverage conclusion')
-    prepare_output(output, project)
+    output = prepare_output(args.output, project)
     (output / 'snapshot.zip').write_bytes(snapshot)
     (output / 'mutants').mkdir()
     for record in candidates:
@@ -214,9 +233,7 @@ def run(args):
 
 
 def replay(args):
-    capsule, output = args.capsule.resolve(), args.output.resolve()
-    if output.is_relative_to(capsule):
-        raise ValueError('replay output must be outside the input capsule')
+    capsule = args.capsule.resolve()
     report = json.loads((capsule / 'report.json').read_text(encoding='utf-8'))
     for name, expected in report['artifact_sha256'].items():
         path = within(capsule, name)
@@ -234,7 +251,7 @@ def replay(args):
     with zipfile.ZipFile(io.BytesIO(snapshot)) as archive:
         if sha(archive.read(selected['path'])) != selected['original_sha256']:
             raise ValueError('original source hash mismatch')
-    prepare_output(output)
+    output = prepare_output(args.output, capsule)
     (output / 'snapshot.zip').write_bytes(snapshot)
     (output / 'mutants').mkdir()
     record = {key: selected[key] for key in ('id', 'path', 'line', 'operator', 'description', 'original_sha256', 'mutated_sha256', 'payload')}

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import zipfile
 
 import pytest
@@ -209,3 +210,41 @@ def test_replay_refuses_missing_origin_record(tmp_path):
     assert result.returncode == 2
     assert 'hash' in result.stdout.lower()
     assert not (tmp_path / 'replay').exists()
+
+
+def test_dangling_output_symlink_is_never_followed(tmp_path):
+    root = project(tmp_path, STRONG)
+    target = tmp_path / 'missing-output'
+    output = tmp_path / 'existing-link'
+    try:
+        output.symlink_to(target, target_is_directory=True)
+    except (OSError, NotImplementedError) as error:
+        pytest.skip(f'symlink creation unavailable: {error}')
+    result = invoke('run', '--project', root, '--base', 'HEAD~1', '--output', output)
+    assert result.returncode == 2, result.stdout
+    assert output.is_symlink()
+    assert not target.exists()
+
+
+def test_inherited_pipe_timeout_has_finite_recovery(tmp_path):
+    from mutant_capsule.__main__ import test_run
+    marker = tmp_path / 'child-started'
+    source = b'value = True\n'
+    body = ('import os, subprocess, sys\nimport demo\n\ndef test_child():\n'
+            f'    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"], cwd={str(tmp_path)!r}, close_fds=False)\n'
+            f'    open({str(marker)!r}, "w").close()\n'
+            '    os._exit(0)\n')
+    snapshot = io.BytesIO()
+    with zipfile.ZipFile(snapshot, 'w') as archive:
+        archive.writestr('demo.py', source)
+        archive.writestr('tests/test_child.py', body)
+    output = tmp_path / 'evidence'
+    output.mkdir()
+    started = time.monotonic()
+    record = test_run(snapshot.getvalue(), output, 'child',
+                      {'demo.py': hashlib.sha256(source).hexdigest()}, ['tests'], 3)
+    duration = time.monotonic() - started
+    assert marker.exists(), 'worker did not reach the inherited-pipe case'
+    assert record['status'] == 'timeout'
+    assert duration < 7, f'recovery waited {duration:.2f}s for an unrelated pipe holder'
+    assert record['output_complete'] is False

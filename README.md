@@ -50,7 +50,7 @@ Each process starts with only the snapshot root and `src` added to its import pa
 
 The baseline runs in its own snapshot copy. Every executed mutant gets a fresh
 copy. Neither step runs pytest inside the input checkout. Output directories are
-create-only. Untracked input and dirty tracked files are refused; Git-ignored files
+create-only, including existing dangling links. Untracked input and dirty tracked files are refused; Git-ignored files
 and environment variables are not bundled. Git archive rules such as
 `export-ignore` still apply. Symlinks, submodule-dependent projects, tracked
 bytecode and non-UTF-8 Python source are outside this MVP's supported input.
@@ -82,6 +82,12 @@ package. It does not authenticate a locally modified installation.
 | `timeout` | The configured per-process wall-time limit expired. Origin evidence may be partial. |
 | `invalid` | Missing/wrong target import, incomplete session, no executed calls, or collection/setup/runner failure. |
 | `not_run` | Baseline blocked execution or the explicit limit excluded this mutant. |
+
+After a timeout, Windows tree termination gets at most 10 seconds, followed by at
+most one second to drain output pipes. If a child still holds a pipe,
+`output_complete` is `false` and the logs may be partial. Child termination and
+temporary-copy cleanup are best effort; the recorded `cwd` locates the copy if a
+child kept it open. No claim is made that every descendant was stopped.
 
 Baseline states are `passed`, `failed`, `invalid`, or `timeout`. Exit `0` means all
 selected mutants have conclusive killed/survived outcomes; `1` means incomplete
