@@ -20,8 +20,9 @@ See [the bounded comparison](docs/comparison.md).
 ## Install
 
 Requires Git, Python 3.11+, and a trusted pure-Python pytest project. Local
-validation passed 26 tests each on Windows Python 3.12.7 and 3.13.15; the Linux CI
-matrix is configured but has not been executed locally.
+validation passed 29 tests each on Windows Python 3.12.7 and 3.13.15. CI covers
+Python 3.11–3.13 on Windows and Linux; Linux and Python 3.11 have not been tested
+locally.
 
 ```sh
 git clone https://github.com/LeeJUNhao791/mutant-capsule.git
