@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mutant-capsule"
+version = "0.1.0"
+description = "Replayable, origin-checked evidence for Fang mutation tests"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "fang-mutation @ git+https://github.com/Coisini-cyber/fang.git@fdd4c5a422bffb4b9ca464976371dc3c24d8678b",
+  "pytest>=7,<10",
+]
+
+[project.scripts]
+mutant-capsule = "mutant_capsule.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["mutant_capsule*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
