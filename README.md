@@ -20,7 +20,8 @@ See [the bounded comparison](docs/comparison.md).
 ## Install
 
 Requires Git, Python 3.11+, and a trusted pure-Python pytest project. Local
-validation used Python 3.12.7 on Windows; the CI matrix is configured separately.
+validation passed 24 tests each on Windows Python 3.12.7 and 3.13.15; the Linux CI
+matrix is configured but has not been executed locally.
 
 ```sh
 python -m venv .venv
@@ -50,7 +51,8 @@ Each process starts with only the snapshot root and `src` added to its import pa
 
 The baseline runs in its own snapshot copy. Every executed mutant gets a fresh
 copy. Neither step runs pytest inside the input checkout. Output directories are
-create-only, including existing dangling links. Untracked input and dirty tracked files are refused; Git-ignored files
+create-only, including existing dangling links. Untracked input and dirty tracked
+files are refused; Git-ignored files
 and environment variables are not bundled. Git archive rules such as
 `export-ignore` still apply. Symlinks, submodule-dependent projects, tracked
 bytecode and non-UTF-8 Python source are outside this MVP's supported input.

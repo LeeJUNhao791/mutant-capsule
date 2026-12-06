@@ -247,4 +247,5 @@ def test_inherited_pipe_timeout_has_finite_recovery(tmp_path):
     assert marker.exists(), 'worker did not reach the inherited-pipe case'
     assert record['status'] == 'timeout'
     assert duration < 7, f'recovery waited {duration:.2f}s for an unrelated pipe holder'
-    assert record['output_complete'] is False
+    assert record['output_complete'] is (os.name != 'nt')
+    assert ('pipe recovery limit' if os.name == 'nt' else 'best effort') in record['reason']
