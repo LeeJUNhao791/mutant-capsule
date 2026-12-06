@@ -20,7 +20,7 @@ See [the bounded comparison](docs/comparison.md).
 ## Install
 
 Requires Git, Python 3.11+, and a trusted pure-Python pytest project. Local
-validation passed 24 tests each on Windows Python 3.12.7 and 3.13.15; the Linux CI
+validation passed 26 tests each on Windows Python 3.12.7 and 3.13.15; the Linux CI
 matrix is configured but has not been executed locally.
 
 ```sh
