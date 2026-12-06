@@ -15,7 +15,7 @@ import tempfile
 import time
 import zipfile
 
-from fang.diffmap import DiffError, changed_lines
+from fang.diffmap import parse_unified_diff
 from fang.discovery import is_test_path
 from fang.mutators import generate_mutants
 from fang.source import SourceFile
@@ -200,8 +200,13 @@ def run(args):
         raise ValueError('--project must be the Git repository root')
     if git(project, 'status', '--porcelain', '--untracked-files=all'):
         raise ValueError('commit source and tests first; the working tree must be clean')
-    scope = changed_lines(str(project), args.base)
-    snapshot = git(project, 'archive', '--format=zip', 'HEAD')
+    head = git(project, 'rev-parse', '--verify', 'HEAD^{commit}').decode().strip()
+    base = git(project, 'rev-parse', '--verify', '--end-of-options', f'{args.base}^{{commit}}').decode().strip()
+    diff = git(project, '-c', 'core.quotePath=false', 'diff', '-U0', '--no-color',
+               '--no-ext-diff', '--no-textconv', '--no-renames', '--src-prefix=a/',
+               '--dst-prefix=b/', base, head, '--')
+    scope = parse_unified_diff(diff.decode('utf-8'))
+    snapshot = git(project, 'archive', '--format=zip', head)
     candidates = []
     with zipfile.ZipFile(io.BytesIO(snapshot)) as archive:
         for path, lines in sorted(scope.files.items()):
@@ -225,8 +230,7 @@ def run(args):
     report = dict(schema_version=1, tool='mutant-capsule', version=__version__,
                   generator='fang-mutation', generator_version=metadata.version('fang-mutation'),
                   generator_revision=FANG_REVISION, generator_files_sha256=generator_fingerprint(),
-                  git_head=git(project, 'rev-parse', 'HEAD').decode().strip(),
-                  diff_base=git(project, 'rev-parse', f'{args.base}^{{commit}}').decode().strip(),
+                  git_head=head, diff_base=base,
                   pytest_args=args.pytest_args or ['tests'], environment=environment(),
                   complete=False, results=candidates)
     return evaluate(output, report, snapshot, candidates, args.timeout, args.limit)
@@ -291,7 +295,7 @@ def main():
         args.pytest_args = args.pytest_args[1:]
     try:
         return run(args) if args.command == 'run' else replay(args)
-    except (ValueError, OSError, KeyError, SyntaxError, DiffError, zipfile.BadZipFile) as error:
+    except (ValueError, OSError, KeyError, SyntaxError, zipfile.BadZipFile) as error:
         print(f'mutant-capsule: {error}', file=sys.stderr)
         return 2
 

@@ -24,6 +24,8 @@ validation passed 26 tests each on Windows Python 3.12.7 and 3.13.15; the Linux 
 matrix is configured but has not been executed locally.
 
 ```sh
+git clone https://github.com/LeeJUNhao791/mutant-capsule.git
+cd mutant-capsule
 python -m venv .venv
 # Windows: .venv\Scripts\python -m pip install .
 # macOS/Linux: .venv/bin/python -m pip install .

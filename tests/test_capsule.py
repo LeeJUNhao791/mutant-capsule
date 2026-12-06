@@ -52,7 +52,7 @@ def execute(root, output, *extra):
     after = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in root.rglob('*.py')}
     assert before == after
-    return json.loads((output / 'report.json').read_text()), result
+    return json.loads((output / 'report.json').read_text(encoding='utf-8')), result
 
 
 @pytest.mark.parametrize('body,killed,survived', [(STRONG, 3, 0), (WEAK, 1, 2)])
@@ -263,3 +263,23 @@ def test_invalid_revision_or_source_returns_setup_error(tmp_path, base, source):
     assert 'mutant-capsule:' in result.stdout
     assert 'Traceback' not in result.stdout
     assert not output.exists()
+
+
+@pytest.mark.parametrize('mnemonic,unicode_package', [(True, False), (False, True), (True, True)])
+def test_git_diff_prefix_and_quoted_unicode_paths(tmp_path, mnemonic, unicode_package):
+    root = project(tmp_path, STRONG)
+    package = '中文包' if unicode_package else 'demo'
+    if unicode_package:
+        (root / package).mkdir()
+        (root / package / '__init__.py').write_bytes((root / 'demo/__init__.py').read_bytes())
+        (root / 'tests/test_demo.py').write_text(STRONG.replace('from demo', f'from {package}'), encoding='utf-8')
+        subprocess.run(['git', 'add', '.'], cwd=root, check=True, capture_output=True)
+        subprocess.run(['git', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'Chinese package'], cwd=root, check=True, capture_output=True)
+    subprocess.run(['git', 'config', '--local', 'diff.mnemonicPrefix', str(mnemonic).lower()], cwd=root, check=True)
+    subprocess.run(['git', 'config', '--local', 'core.quotePath', 'true'], cwd=root, check=True)
+    config = (root / '.git/config').read_bytes()
+    report, result = execute(root, tmp_path / 'capsule')
+    assert result.returncode == 0, result.stdout
+    assert report['counts'] == {'killed': 3}
+    assert {record['path'] for record in report['results']} == {f'{package}/__init__.py'}
+    assert (root / '.git/config').read_bytes() == config
