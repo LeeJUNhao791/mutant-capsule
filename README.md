@@ -19,13 +19,19 @@ See [the bounded comparison](docs/comparison.md).
 
 ## Install
 
-Requires Git, Python 3.11+, and a trusted pure-Python pytest project. Local
+First preview: **0.1.0a1**, release tag `v0.1.0a1`. Start with the
+[five-minute install/run/replay guide](docs/quickstart.md), or view the
+[edited real-history demo and its evidence boundaries](docs/demo.md).
+
+Requires Git, Python 3.11+, network access for installation, and a trusted
+pure-Python pytest project. Fang is installed from its pinned Git revision,
+including when installing the release wheel. Local
 validation passed 29 tests each on Windows Python 3.12.7 and 3.13.15. CI covers
 Python 3.11–3.13 on Windows and Linux; Linux and Python 3.11 have not been tested
 locally.
 
 ```sh
-git clone https://github.com/LeeJUNhao791/mutant-capsule.git
+git clone --branch v0.1.0a1 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
 cd mutant-capsule
 python -m venv .venv
 # Windows: .venv\Scripts\python -m pip install .

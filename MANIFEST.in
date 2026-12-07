@@ -1,0 +1,4 @@
+include CONTRIBUTING.md THIRD_PARTY_NOTICES.md
+include .github/ISSUE_TEMPLATE/preview-feedback.md
+recursive-include docs *.md *.gif *.json
+recursive-include examples *.py
