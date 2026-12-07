@@ -1,0 +1,55 @@
+{
+  "repository": "https://github.com/LeeJUNhao791/mcp-slim",
+  "base": "22567a95dcf714ffa09aec050639399bef250f6f",
+  "target": "e97d35a2d1ae8ca5e6ec1ad9d65d99e51c066a6f",
+  "tool_version": "0.1.0",
+  "python": "3.12.7",
+  "platform": "win32",
+  "fang_version": "0.1.0",
+  "fang_revision": "fdd4c5a422bffb4b9ca464976371dc3c24d8678b",
+  "focused_pytest_args": [
+    "tests/test_gateway.py",
+    "-k",
+    "first_tool_page or frontend_initialization_order",
+    "--tb=short"
+  ],
+  "generated_mutants": 14,
+  "counts": {
+    "killed": 13,
+    "survived": 1,
+    "invalid": 0,
+    "timeout": 0,
+    "not_run": 0
+  },
+  "execution_limit": null,
+  "per_process_timeout_seconds": 30.0,
+  "complete": true,
+  "exit_code": 0,
+  "command_elapsed_seconds": 209.79699999999139,
+  "baseline_elapsed_seconds": 9.046999999991385,
+  "mutant_elapsed_seconds": 41.591000000044005,
+  "snapshot_sha256": "132fbea1dcd7e72b6ab7a1c49443265afdaf3bdd5e7ff6d72d4a1228437cff22",
+  "origin_verified_results": 14,
+  "limitations": [
+    "A bounded real-history case on one repository and one Windows CPython version.",
+    "Focused mutation execution uses three historical test methods, not the full suite.",
+    "Imported source path/hash does not prove a specific function or assertion executed.",
+    "No score, general test-quality claim, API/device proof, authenticated provenance, or security isolation."
+  ],
+  "edited": true,
+  "animation_duration_seconds": 15,
+  "sanitization": "Absolute interpreter, project and output paths replaced by relative demo paths.",
+  "source_records": [
+    "real-trial/prior-env-discovery-public-summary.json",
+    "real-trial/prior-env-discovery-run.command.json",
+    "real-trial/prior-env-discovery-run.stdout.log"
+  ],
+  "path_substituted_stdout": {
+    "output": "capsules/mcp-slim-discovery",
+    "complete": true,
+    "counts": {
+      "killed": 13,
+      "survived": 1
+    }
+  }
+}
