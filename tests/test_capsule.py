@@ -241,8 +241,9 @@ def test_inherited_pipe_timeout_has_finite_recovery(tmp_path):
     output = tmp_path / 'evidence'
     output.mkdir()
     started = time.monotonic()
+    # Disable pytest fd capture so the grandchild inherits the wrapper's pipe.
     record = test_run(snapshot.getvalue(), output, 'child',
-                      {'demo.py': hashlib.sha256(source).hexdigest()}, ['tests'], 3)
+                      {'demo.py': hashlib.sha256(source).hexdigest()}, ['-s', 'tests'], 3)
     duration = time.monotonic() - started
     assert marker.exists(), 'worker did not reach the inherited-pipe case'
     assert record['status'] == 'timeout'
