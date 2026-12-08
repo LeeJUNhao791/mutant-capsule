@@ -1,5 +1,11 @@
 # mutant-capsule
 
+[English](README.md) · [简体中文](README.zh-CN.md)
+
+[![CI](https://github.com/LeeJUNhao791/mutant-capsule/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mutant-capsule/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mutant-capsule?include_prereleases)](https://github.com/LeeJUNhao791/mutant-capsule/releases)
+[![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 Keep the evidence behind a Python mutation result, then rerun it without the
 original checkout.
 
@@ -7,6 +13,13 @@ original checkout.
 AST mutation generator. It adds committed source snapshots, complete stdout and
 stderr, checks that pytest imported each target from the expected source copy,
 and hash-checked replay. It does not implement another mutation engine.
+
+![15-second edited transcript of an existing historical mutation run, not a live or new run](docs/demo.gif)
+
+This reuses the [existing historical run](docs/demo.md): **15 edited seconds**
+from an actual **209.797-second** command, with 13 killed and one survived mutant.
+It is not a live recording or a new run. The historical tool version was 0.1.0;
+the published preview is [0.1.0a1](https://github.com/LeeJUNhao791/mutant-capsule/releases/tag/v0.1.0a1).
 
 ## Why an adapter?
 
@@ -163,25 +176,6 @@ def test_boundary():
 ```
 
 Expect three kills. Counts refer only to this fixture and pinned revision.
-
-## 中文说明
-
-这是 Fang 的证据适配器：保留已提交源码、每个变异后的文件、完整输出、退出码和
-导入来源，再用保存的快照复验。不是新的 AST 变异引擎，也不是 AI 代码质量认证。
-
-1. 先提交源码和测试；项目必须干净，依赖装在同一个 Python 环境中。
-2. 执行 `python -m mutant_capsule run --base HEAD~1 --output ../capsules/run-001`。
-   输出必须在项目外，且目录不能已经存在；默认运行 `tests`。
-3. 查看 `report.json`。`killed`、`survived`、`timeout`、`invalid`、`not_run`
-   分别表示检测到测试调用失败、测试通过、超时、无效和未执行。超时和无效不会
-   被算成杀死；红基线会保留后续变异的未执行状态。
-4. 取变异 ID，执行 `python -m mutant_capsule replay 原目录 ID --output 新目录`。
-   源码、日志或来源记录与清单哈希不符时拒绝复验；原证据不覆盖。
-
-来源校验只证明本次 pytest 进程导入了指定副本，且记录时源码哈希匹配，不证明函数
-执行、断言充分、子进程行为或跨机器环境一致。清单没有签名；源码副本隔离不是
-权限隔离。分享前请检查已提交文件和测试输出是否含敏感信息。mutmut 已经有变异覆盖
-检测，本项目的定位是给 Fang 补一个小而可复验的证据层。
 
 ## Development
 
