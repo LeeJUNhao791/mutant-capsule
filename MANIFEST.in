@@ -1,4 +1,5 @@
 include CONTRIBUTING.md THIRD_PARTY_NOTICES.md
+include README.zh-CN.md CHANGELOG.md .github/PULL_REQUEST_TEMPLATE.md
 include .github/ISSUE_TEMPLATE/preview-feedback.md
 recursive-include docs *.md *.gif *.json
 recursive-include examples *.py
