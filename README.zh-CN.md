@@ -16,8 +16,8 @@
 
 复用[既有真实历史运行](docs/demo.md)：原命令耗时 **209.797 秒**，剪成 **15 秒**，
 结果为 13 个 `killed`、1 个 `survived`。这不是实时录像，也不是本轮新跑。
-历史演示工具版本为 0.1.0；已发布预览版为
-[0.1.0a1](https://github.com/LeeJUNhao791/mutant-capsule/releases/tag/v0.1.0a1)。
+历史演示工具版本为 0.1.0；已发布快照见
+[Releases](https://github.com/LeeJUNhao791/mutant-capsule/releases)。
 
 ## 为什么做适配器
 
@@ -28,11 +28,13 @@
 
 ## 安装
 
+当前 alpha 版本为 `0.1.0a2`，对应标签 `v0.1.0a2`。
+
 需要 Git、Python 3.11+、安装时的网络，以及可信的纯 Python pytest 项目。
 Fang 从固定 Git revision 安装，使用 Release wheel 时也需要网络。
 
 ```sh
-git clone --branch v0.1.0a1 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
+git clone --branch v0.1.0a2 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
 cd mutant-capsule
 python -m venv .venv
 # Windows: .venv\Scripts\python -m pip install .

@@ -5,10 +5,10 @@ dependency downloads; five minutes is a walkthrough target, not a speed benchmar
 Use Python 3.11+ and Git. Tests run with your privileges and inherited environment,
 so use trusted code. No account, device or paid API is needed.
 
-## 1. Install the first preview
+## 1. Install the alpha preview
 
 ```sh
-git clone --branch v0.1.0a1 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
+git clone --branch v0.1.0a2 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
 cd mutant-capsule
 python -m venv .venv
 ```
@@ -27,11 +27,11 @@ export PATH="$PWD/.venv/bin:$PATH"
 
 ```sh
 python -m pip install .
-python -c "from importlib.metadata import version; import mutant_capsule; assert version('mutant-capsule') == mutant_capsule.__version__ == '0.1.0a1'; print(mutant_capsule.__version__)"
+python -c "from importlib.metadata import version; import mutant_capsule; assert version('mutant-capsule') == mutant_capsule.__version__ == '0.1.0a2'; print(mutant_capsule.__version__)"
 python -m mutant_capsule --help
 ```
 
-The version prints `0.1.0a1`. Installation needs network access and Git because Fang
+The version prints `0.1.0a2`. Installation needs network access and Git because Fang
 is a VCS dependency pinned to `fdd4c5a422bffb4b9ca464976371dc3c24d8678b`.
 This also applies to the release wheel; it is not an offline bundle.
 
