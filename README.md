@@ -19,7 +19,7 @@ and hash-checked replay. It does not implement another mutation engine.
 This reuses the [existing historical run](docs/demo.md): **15 edited seconds**
 from an actual **209.797-second** command, with 13 killed and one survived mutant.
 It is not a live recording or a new run. The historical tool version was 0.1.0;
-the published preview is [0.1.0a1](https://github.com/LeeJUNhao791/mutant-capsule/releases/tag/v0.1.0a1).
+published snapshots are listed on [Releases](https://github.com/LeeJUNhao791/mutant-capsule/releases).
 
 ## Why an adapter?
 
@@ -32,19 +32,19 @@ See [the bounded comparison](docs/comparison.md).
 
 ## Install
 
-First preview: **0.1.0a1**, release tag `v0.1.0a1`. Start with the
+Alpha preview: **0.1.0a2**, release tag `v0.1.0a2`. Start with the
 [five-minute install/run/replay guide](docs/quickstart.md), or view the
 [edited real-history demo and its evidence boundaries](docs/demo.md).
 
 Requires Git, Python 3.11+, network access for installation, and a trusted
 pure-Python pytest project. Fang is installed from its pinned Git revision,
 including when installing the release wheel. Local
-validation passed 29 tests each on Windows Python 3.12.7 and 3.13.15. CI covers
+validation of the original preview passed 29 tests each on Windows Python 3.12.7 and 3.13.15. CI covers
 Python 3.11–3.13 on Windows and Linux; Linux and Python 3.11 have not been tested
 locally.
 
 ```sh
-git clone --branch v0.1.0a1 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
+git clone --branch v0.1.0a2 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
 cd mutant-capsule
 python -m venv .venv
 # Windows: .venv\Scripts\python -m pip install .

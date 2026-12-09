@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mutant-capsule"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Replayable, origin-checked evidence for Fang mutation tests"
 readme = "README.md"
 requires-python = ">=3.11"
