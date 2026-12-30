@@ -284,3 +284,9 @@ def test_git_diff_prefix_and_quoted_unicode_paths(tmp_path, mnemonic, unicode_pa
     assert report['counts'] == {'killed': 3}
     assert {record['path'] for record in report['results']} == {f'{package}/__init__.py'}
     assert (root / '.git/config').read_bytes() == config
+
+
+def test_cli_version_reports_stable_release():
+    result = invoke('--version')
+    assert result.returncode == 0, result.stdout
+    assert result.stdout.strip() == 'mutant-capsule 0.1.0'

@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/mutant-capsule/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mutant-capsule/actions/workflows/tests.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mutant-capsule?include_prereleases)](https://github.com/LeeJUNhao791/mutant-capsule/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mutant-capsule)](https://github.com/LeeJUNhao791/mutant-capsule/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Keep the evidence behind a Python mutation result, then rerun it without the
@@ -32,7 +32,7 @@ See [the bounded comparison](docs/comparison.md).
 
 ## Install
 
-Alpha preview: **0.1.0a2**, release tag `v0.1.0a2`. Start with the
+Stable release: **0.1.0**, release tag `v0.1.0`. Start with the
 [five-minute install/run/replay guide](docs/quickstart.md), or view the
 [edited real-history demo and its evidence boundaries](docs/demo.md).
 
@@ -44,7 +44,7 @@ Python 3.11–3.13 on Windows and Linux; Linux and Python 3.11 have not been tes
 locally.
 
 ```sh
-git clone --branch v0.1.0a2 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
+git clone --branch v0.1.0 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
 cd mutant-capsule
 python -m venv .venv
 # Windows: .venv\Scripts\python -m pip install .

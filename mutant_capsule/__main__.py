@@ -15,11 +15,6 @@ import tempfile
 import time
 import zipfile
 
-from fang.diffmap import parse_unified_diff
-from fang.discovery import is_test_path
-from fang.mutators import generate_mutants
-from fang.source import SourceFile
-
 from . import __version__
 
 FANG_REVISION = 'fdd4c5a422bffb4b9ca464976371dc3c24d8678b'
@@ -194,6 +189,11 @@ def evaluate(output, report, snapshot, candidates, timeout, limit):
 
 
 def run(args):
+    from fang.diffmap import parse_unified_diff
+    from fang.discovery import is_test_path
+    from fang.mutators import generate_mutants
+    from fang.source import SourceFile
+
     project = args.project.resolve()
     toplevel = Path(git(project, 'rev-parse', '--show-toplevel').decode().strip()).resolve()
     if project != toplevel:
@@ -274,7 +274,8 @@ def positive(value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog='mutant-capsule', description=__doc__)
+    parser.add_argument('--version', action='version', version=f'mutant-capsule {__version__}')
     commands = parser.add_subparsers(dest='command', required=True)
     check = commands.add_parser('run', help='collect evidence for a committed Git diff')
     check.add_argument('--project', type=Path, default=Path('.'))

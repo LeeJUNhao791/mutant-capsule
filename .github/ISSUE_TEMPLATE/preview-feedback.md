@@ -1,7 +1,7 @@
 ---
-name: First preview feedback
-about: Report a reproducible install, evidence or replay problem in 0.1.0a1
-title: "[0.1.0a1] "
+name: Bug or feedback report
+about: Report a reproducible install, evidence or replay problem in 0.1.0
+title: "[0.1.0] "
 ---
 
 ### What did you expect, and what happened?

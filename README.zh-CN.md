@@ -3,7 +3,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/LeeJUNhao791/mutant-capsule/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/LeeJUNhao791/mutant-capsule/actions/workflows/tests.yml)
-[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mutant-capsule?include_prereleases)](https://github.com/LeeJUNhao791/mutant-capsule/releases)
+[![Release](https://img.shields.io/github/v/release/LeeJUNhao791/mutant-capsule)](https://github.com/LeeJUNhao791/mutant-capsule/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 保留 Python 变异测试结果背后的证据，然后在脱离原工作区的情况下
@@ -32,7 +32,7 @@ AST 变异生成器。它增加了已提交源码快照、完整的 stdout 与 s
 
 ## 安装
 
-Alpha 预览版：**0.1.0a2**，发布标签 `v0.1.0a2`。可先阅读
+稳定版本：**0.1.0**，发布标签 `v0.1.0`。可先阅读
 [五分钟安装/运行/复验指南](docs/quickstart.md)，或查看
 [剪辑版真实历史演示及其证据边界](docs/demo.md)。
 
@@ -44,7 +44,7 @@ Python 3.11–3.13；Linux 与 Python 3.11 尚未在本地测试过，
 不等同于已做过本地全组合验证。
 
 ```sh
-git clone --branch v0.1.0a2 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
+git clone --branch v0.1.0 --depth 1 https://github.com/LeeJUNhao791/mutant-capsule.git
 cd mutant-capsule
 python -m venv .venv
 # Windows: .venv\Scripts\python -m pip install .

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0 — 2026-12-30
+
+- Promote `mutant-capsule` from alpha preview (`0.1.0a2`) to stable release `0.1.0` (`v0.1.0`).
+- Add `--version` CLI support (`mutant-capsule 0.1.0`) with lazy Fang imports so CLI version and help checks run without loading mutation dependencies.
+- Add GitHub Actions PyPI and TestPyPI OIDC Trusted Publishing workflow (`.github/workflows/publish-pypi.yml`) with distribution validation and isolated wheel CLI smoke testing.
+- Update bilingual READMEs and quickstart guide to stable `v0.1.0` while keeping mutation execution/replay behavior and the pinned Fang revision unchanged.
+
 ## 0.1.0a2 — 2026-12-09
 
 - Show the existing edited historical demo on the project homepage, with its actual 209.797-second runtime and historical version kept explicit.
